@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Matakuliah - Sistem Akademik{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h1>Daftar Matakuliah</h1>
+    <a class="btn" href="{% url 'core:matakuliah_add' %}">Tambah Matakuliah</a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Kode</th><th>Nama</th><th>SKS</th><th>Dosen</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for m in matakuliah_list %}
+        <tr>
+          <td>{{ m.kode }}</td>
+          <td>{{ m.nama }}</td>
+          <td>{{ m.sks }}</td>
+          <td>{{ m.dosen }}</td>
+          <td class="list-actions">
+            <a href="{% url 'core:matakuliah_edit' m.pk %}">Edit</a>
+            <a href="{% url 'core:matakuliah_delete' m.pk %}">Hapus</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Belum ada matakuliah.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="muted"><a href="{% url 'core:home' %}">Kembali ke Home</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Daftar KRS{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Daftar KRS</h2>
+        <a class="btn" href="{% url 'core:krs_add' %}">Tambah KRS Baru</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th>Semester</th><th>Status</th><th>Total SKS</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+            {% for krs in krs_list %}
+            <tr>
+                <td>{{ krs.semester }}</td>
+                <td>
+                    {% with s=krs.status|lower %}
+                        <span class="badge badge-{{ s }}">{{ krs.get_status_display }}</span>
+                    {% endwith %}
+                </td>
+                <td>{{ krs.krsdetail_set.count }}</td>
+                <td class="list-actions">
+                    <a class="btn secondary" href="{% url 'core:krs_detail' krs.pk %}">Detail</a>
+                    {% if krs.status == 'DRAFT' or krs.status == 'REVISION' %}
+                        <a class="btn" href="{% url 'core:krs_edit' krs.pk %}">Edit</a>
+                        <form action="{% url 'core:krs_submit' krs.pk %}" method="post" style="display:inline">
+                            {% csrf_token %}
+                            <button class="btn" type="submit">Submit</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">Belum ada KRS</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

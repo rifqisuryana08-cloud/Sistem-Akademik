@@ -1,0 +1,17 @@
+@startuml sequence
+' Sequence Diagram: Validasi KRS
+actor Mahasiswa
+participant "Sistem Akademik" as Sistem
+participant "Dosen PA" as DosenPA
+
+Mahasiswa -> Sistem : Submit KRS
+Sistem -> Sistem : Cek prasyarat mata kuliah
+Sistem -> Sistem : Cek batas SKS (max 24)
+Sistem -> Sistem : Cek jadwal bentrok
+alt Validasi gagal
+    Sistem -> Mahasiswa : Tampilkan pesan error
+else Validasi sukses
+    Sistem -> Sistem : Set status KRS = 'Pending Approval'
+    Sistem -> DosenPA : Kirim notifikasi
+end
+@enduml

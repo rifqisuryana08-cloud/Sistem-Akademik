@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Home - Sistem Akademik{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1>Selamat Datang di Sistem Akademik</h1>
+  <p class="muted">Gunakan navigasi di atas untuk mengelola data mahasiswa dan mata kuliah.</p>
+
+  <div style="display:flex;gap:1rem;margin-top:1rem;flex-wrap:wrap">
+    <a class="btn" href="{% url 'core:matakuliah_list' %}">Daftar Mata Kuliah</a>
+    <a class="btn secondary" href="{% url 'core:mahasiswa_list' %}">Daftar Mahasiswa</a>
+    <a class="btn secondary" href="/admin/">Admin</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+# file: D:\Akademik\core\krs_status.py
+# hypothesis_version: 6.147.0
+
+['APPROVED', 'DRAFT', 'KRSStateMachine', 'KRSStatus', 'REVISION', 'SUBMITTED', 'approve', 'reject', 'resubmit', 'submit']

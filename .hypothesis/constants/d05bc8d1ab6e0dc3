@@ -1,0 +1,4 @@
+# file: D:\Akademik\core\krs_validators.py
+# hypothesis_version: 6.147.0
+
+['ConflictValidator', 'DuplicateValidator', 'SKSValidator', 'ValidationResult', 'Validator', 'completed_courses', 'current_enrollments', 'hari', 'id', 'jam_mulai', 'jam_selesai', 'kode', 'mahasiswa', 'prerequisites', 'schedules', 'selected_courses', 'sks']

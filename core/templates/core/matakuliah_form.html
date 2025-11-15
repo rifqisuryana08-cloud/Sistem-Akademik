@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{% if object %}Edit{% else %}Tambah{% endif %} Matakuliah{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>{% if object %}Edit{% else %}Tambah{% endif %} Matakuliah</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div style="margin-top:1rem">
+      <button class="btn" type="submit">Simpan</button>
+      <a class="btn secondary" href="{% url 'core:matakuliah_list' %}">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

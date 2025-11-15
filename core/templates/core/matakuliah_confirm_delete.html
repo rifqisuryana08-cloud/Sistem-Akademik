@@ -1,0 +1,15 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Hapus Matakuliah{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Hapus Matakuliah</h2>
+  <p>Apakah Anda yakin ingin menghapus "{{ object }}" ?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn" type="submit">Konfirmasi Hapus</button>
+    <a class="btn secondary" href="{% url 'core:matakuliah_list' %}">Batal</a>
+  </form>
+</div>
+{% endblock %}

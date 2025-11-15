@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Mahasiswa - Sistem Akademik{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <h1>Daftar Mahasiswa</h1>
+    <a class="btn" href="{% url 'core:mahasiswa_add' %}">Tambah Mahasiswa</a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Nama</th><th>NIM</th><th>Angkatan</th><th>Prodi</th><th>Aksi</th></tr>
+      </thead>
+      <tbody>
+        {% for m in mahasiswa_list %}
+        <tr>
+          <td>{{ m.user.get_full_name }}</td>
+          <td>{{ m.nim }}</td>
+          <td>{{ m.angkatan }}</td>
+          <td>{{ m.prodi }}</td>
+          <td class="list-actions">
+            <a href="{% url 'core:mahasiswa_edit' m.pk %}">Edit</a>
+            <a href="{% url 'core:mahasiswa_delete' m.pk %}">Hapus</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Belum ada mahasiswa.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="muted"><a href="{% url 'core:home' %}">Kembali ke Home</a></p>
+</div>
+{% endblock %}

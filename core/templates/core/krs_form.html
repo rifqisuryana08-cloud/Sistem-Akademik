@@ -1,0 +1,104 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Pengisian KRS{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Pengisian KRS</h2>
+    
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert {{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        
+        {% if form.errors %}
+        <div class="alert error">
+            {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="semester">Semester:</label>
+            <select name="semester" id="semester" required class="form-control">
+                <option value="">- Pilih Semester -</option>
+                <option value="2023/1">Ganjil 2023/2024</option>
+                <option value="2023/2">Genap 2023/2024</option>
+                <option value="2024/1">Ganjil 2024/2025</option>
+                <option value="2024/2">Genap 2024/2025</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Pilih Matakuliah (minimal 1):</label>
+            <div class="checkbox-group">
+                {% if matakuliah_list %}
+                    {% for mk in matakuliah_list %}
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="matakuliah" value="{{ mk.id }}" 
+                                   {% if mk.id in selected_matakuliah %}checked{% endif %}>
+                            <span>{{ mk.kode }} - {{ mk.nama }} ({{ mk.sks }} SKS)</span>
+                        </label>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Tidak ada matakuliah yang tersedia.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn">Submit KRS</button>
+            <a class="btn secondary" href="{% url 'core:krs_list' %}">Batal</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-group {
+    margin-bottom: 1rem;
+}
+.form-control {
+    width: 100%;
+    padding: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+.checkbox-group {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.alert {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+}
+.alert.error {
+    background-color: #fee2e2;
+    border: 1px solid #ef4444;
+    color: #991b1b;
+}
+.form-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+}
+</style>
+{% endblock %}

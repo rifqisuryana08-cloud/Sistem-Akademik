@@ -1,0 +1,85 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Sistem Akademik{% endblock %}</title>
+  <!-- Google font (optional) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/css/app.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'core:home' %}">
+        <img src="{% static 'core/img/logo.svg' %}" alt="Logo" class="logo">
+        <span class="brand-title">Sistem Akademik</span>
+      </a>
+      <nav class="main-nav">
+        <a href="{% url 'core:matakuliah_list' %}">Mata Kuliah</a>
+        <a href="{% url 'core:mahasiswa_list' %}">Mahasiswa</a>
+        <a href="{% url 'core:krs_list' %}">KRS</a>
+        <a href="/admin/">Admin</a>
+      </nav>
+
+      <div class="user-area">
+        {% if request.user.is_authenticated %}
+          <div class="user-menu">
+            <button class="user-button">{{ request.user.get_full_name|default:request.user.username }}</button>
+            <div class="user-dropdown">
+              <a href="{% url 'core:home' %}">Dashboard</a>
+              <a href="{% url 'logout' %}">Logout</a>
+            </div>
+          </div>
+        {% else %}
+          <a class="btn" href="{% url 'login' %}">Login</a>
+        {% endif %}
+      </div>
+
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Toast container for transient notifications -->
+    <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <small>© {{ now|date:"Y" }} Universitas — Sistem Akademik</small>
+    </div>
+  </footer>
+
+  {% block scripts %}
+  <script>
+    // Minimal toast helper
+    function showToast(message, type='info', timeout=4000){
+      const container = document.getElementById('toast-container');
+      if(!container) return;
+      const el = document.createElement('div');
+      el.className = 'toast toast-' + type;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(()=> el.classList.add('visible'), 10);
+      setTimeout(()=>{ el.classList.remove('visible'); setTimeout(()=>el.remove(),300); }, timeout);
+    }
+  </script>
+  <script>
+    // Render Django messages as toasts when available
+    {% if messages %}
+      {% for m in messages %}
+        (function(){
+          var level = "{{ m.tags|default:'info' }}".split(' ')[0];
+          var text = `{{ m|escapejs }}`;
+          showToast(text, level);
+        })();
+      {% endfor %}
+    {% endif %}
+  </script>
+  {% endblock %}
+
+</body>
+</html>

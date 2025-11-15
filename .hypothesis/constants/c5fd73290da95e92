@@ -1,0 +1,4 @@
+# file: D:\Akademik\pmb\schemas.py
+# hypothesis_version: 6.147.0
+
+['from_attributes', 'jalur_masuk', 'nama_lengkap', 'phone']

@@ -1,0 +1,55 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Detail KRS{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Detail KRS</h2>
+    <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:1rem">
+        <div style="min-width:220px">
+            <div class="card" style="padding:.8rem">
+                <p><strong>Mahasiswa:</strong><br>{{ krs.mahasiswa.nim }} - {{ krs.mahasiswa.user.get_full_name }}</p>
+                <p><strong>Semester:</strong><br>{{ krs.semester }}</p>
+            </div>
+        </div>
+
+        <div style="flex:1;display:flex;align-items:center">
+            {% with s=krs.status|lower %}
+                <span class="badge badge-{{ s }}">{{ krs.get_status_display }}</span>
+            {% endwith %}
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Daftar Matakuliah</h3>
+        <table>
+            <thead>
+                <tr><th>Kode</th><th>Nama</th><th>SKS</th><th>Nilai</th></tr>
+            </thead>
+            <tbody>
+                {% for detail in krs.krsdetail_set.all %}
+                <tr>
+                    <td>{{ detail.matakuliah.kode }}</td>
+                    <td>{{ detail.matakuliah.nama }}</td>
+                    <td>{{ detail.matakuliah.sks }}</td>
+                    <td>{{ detail.nilai_huruf|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">Belum ada matakuliah yang diambil</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="margin-top:1rem;display:flex;gap:.6rem">
+        <a class="btn secondary" href="{% url 'core:krs_list' %}">Kembali</a>
+        {% if krs.status == 'DRAFT' or krs.status == 'REVISION' %}
+            <a class="btn" href="{% url 'core:krs_edit' krs.pk %}">Edit</a>
+            <form action="{% url 'core:krs_submit' krs.pk %}" method="post" style="display:inline">
+                {% csrf_token %}
+                <button class="btn" type="submit">Submit KRS</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

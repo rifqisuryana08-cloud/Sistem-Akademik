@@ -1,0 +1,4 @@
+# file: D:\Akademik\pmb\api.py
+# hypothesis_version: 6.147.0
+
+[200, 400, 404, 409, '/approve/{id}', '/register', '/status/{id}', 'Invalid email format', 'PMB API', '^(?:\\+62|0)\\d{9,12}$', 'approved', 'check_same_thread', 'nim', 'pending', 'sqlite:///db.sqlite3']

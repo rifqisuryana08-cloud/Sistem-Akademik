@@ -1,0 +1,24 @@
+@startuml usecase
+' Use Case Diagram: Sistem Akademik
+left to right direction
+actor Mahasiswa
+actor Dosen
+actor AdminAkademik as "Admin Akademik"
+
+usecase "Pendaftaran KRS" as UC_KRS
+usecase "Approve KRS" as UC_Approve
+usecase "Input Nilai" as UC_Nilai
+usecase "Generate Transkrip" as UC_Transkrip
+usecase "Validasi KRS" as UC_Validasi
+usecase "Notifikasi Dosen PA" as UC_Notif
+
+Mahasiswa --> UC_KRS
+UC_KRS .> UC_Validasi : <<include>>
+UC_Validasi .> UC_Notif : <<include>>
+Dosen --> UC_Approve
+UC_Approve .> UC_Nilai : <<extend>>
+Mahasiswa --> UC_Transkrip
+AdminAkademik --> UC_Transkrip
+AdminAkademik --> UC_Nilai
+
+@enduml

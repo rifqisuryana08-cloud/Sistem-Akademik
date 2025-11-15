@@ -1,0 +1,107 @@
+%% Mermaid class diagram for Akademik application
+
+classDiagram
+    %% Inheritance: User -> (Mahasiswa, Dosen, Admin, CalonMahasiswa)
+    class User {
+        +AutoField id
+        +CharField(max_length=150) username
+        +EmailField email
+        +CharField(max_length=255) full_name
+        +CharField(max_length=128) password
+        +DateTimeField date_joined
+    }
+
+    class Mahasiswa {
+        +CharField(max_length=20) nim
+        +IntegerField angkatan
+        +CharField(max_length=100) jurusan
+        +DecimalField(max_digits=4, decimal_places=2) gpa
+    }
+
+    class Dosen {
+        +CharField(max_length=20) nidn
+        +CharField(max_length=100) fakultas
+        +CharField(max_length=50) gelar
+    }
+
+    class Admin {
+        +CharField(max_length=50) role
+    }
+
+    class CalonMahasiswa {
+        +CharField(max_length=50) application_id
+        +CharField(max_length=150) asal_sekolah
+        +CharField(max_length=30) status_aplikasi
+    }
+
+    User <|-- Mahasiswa
+    User <|-- Dosen
+    User <|-- Admin
+    User <|-- CalonMahasiswa
+
+    %% Course entity (with Django field types)
+    class Course {
+        +CharField(max_length=10) kode
+        +CharField(max_length=255) nama
+        +IntegerField sks
+        +TextField description
+    }
+
+    %% Intermediate model for course prerequisites
+    class CoursePrerequisite {
+        +AutoField id
+        +ForeignKey course_from : Course
+        +ForeignKey course_to : Course
+    }
+
+    %% Schedule
+    class Schedule {
+        +AutoField id
+        +CharField(max_length=10) hari
+        +TimeField jam_mulai
+        +TimeField jam_selesai
+        +CharField(max_length=50) ruangan
+        +CharField(max_length=20) semester
+        +ForeignKey course : Course
+    }
+
+    %% Enrollment connects Mahasiswa and Course as through model
+    class Enrollment {
+        +AutoField id
+        +ForeignKey mahasiswa : Mahasiswa
+        +ForeignKey course : Course
+        +DateTimeField tanggal_daftar
+        +CharField(max_length=30) status
+    }
+
+    %% Grade entity (can be OneToOne with Enrollment)
+    class Grade {
+        +AutoField id
+        +OneToOneField enrollment : Enrollment
+        +CharField(max_length=2) nilai_letter
+        +DecimalField(max_digits=5, decimal_places=2) nilai_angka
+        +TextField catatan
+    }
+
+    %% TeachingAssignment as intermediate model between Dosen and Course
+    class TeachingAssignment {
+        +AutoField id
+        +ForeignKey dosen : Dosen
+        +ForeignKey course : Course
+        +CharField(max_length=20) semester
+        +IntegerField tahun
+    }
+
+    %% Relationships / associations with multiplicities (Django-style)
+    Mahasiswa "1" -- "0..*" Enrollment : "enrolls"
+    Course "1" -- "0..*" Enrollment : "enrollments"
+    Enrollment "1" -- "0..1" Grade : "has"
+    Course "1" -- "0..*" Schedule : "schedules"
+    Dosen "1" -- "0..*" TeachingAssignment : "assignments"
+    Course "1" -- "0..*" TeachingAssignment : "taught_by"
+    CoursePrerequisite "*" -- "1" Course : "course_from"
+    CoursePrerequisite "*" -- "1" Course : "course_to"
+
+    %% show ManyToMany via through models
+    Mahasiswa "*" -- "*" Course : "through Enrollment"
+    Dosen "*" -- "*" Course : "through TeachingAssignment"
