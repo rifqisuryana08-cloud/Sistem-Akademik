@@ -12,7 +12,7 @@
   <div class="table-wrap">
     <table>
       <thead>
-        <tr><th>Nama</th><th>NIM</th><th>Angkatan</th><th>Prodi</th><th>Aksi</th></tr>
+        <tr><th>Nama</th><th>NIM</th><th>Angkatan</th><th>Prodi</th><th>IPK</th><th>Aksi</th></tr>
       </thead>
       <tbody>
         {% for m in mahasiswa_list %}
@@ -21,6 +21,7 @@
           <td>{{ m.nim }}</td>
           <td>{{ m.angkatan }}</td>
           <td>{{ m.prodi }}</td>
+          <td>{{ m.get_ipk|floatformat:2 }}</td>
           <td class="list-actions">
             <a href="{% url 'core:mahasiswa_edit' m.pk %}">Edit</a>
             <a href="{% url 'core:mahasiswa_delete' m.pk %}">Hapus</a>

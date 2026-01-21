@@ -1,0 +1,7 @@
+/* Simple, clean grade table styling */
+.table { width:100%; border-collapse:collapse; margin-top:12px; }
+.table th, .table td { border:1px solid #e8e8e8; padding:8px; }
+.table th { background:#f6f6f6; text-align:left; }
+.table tr:nth-child(even) { background:#fafafa; }
+.table td { vertical-align:middle; }
+@media (max-width:640px){ .table, .table thead, .table tbody, .table tr, .table th, .table td { display:block; width:100%; } }

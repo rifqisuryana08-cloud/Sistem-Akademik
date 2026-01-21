@@ -1,0 +1,24 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Detail Tagihan {% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/billing.css' %}">
+<h1>Tagihan: {{ bill.mahasiswa.nim }} — {{ bill.semester }}</h1>
+<p>Jumlah: <strong>{{ bill.amount }}</strong> | Jatuh tempo: {{ bill.due_date }} | Status: <span class="status status-{{ bill.status|lower }}">{{ bill.status }}</span></p>
+<h2>Riwayat Pembayaran</h2>
+<table class="table">
+  <thead><tr><th>Tanggal</th><th>Jumlah</th><th>Metode</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for p in payments %}
+      <tr>
+        <td>{{ p.created_at }}</td>
+        <td>{{ p.amount }}</td>
+        <td>{{ p.method }}</td>
+        <td>{{ p.status }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">Belum ada pembayaran.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

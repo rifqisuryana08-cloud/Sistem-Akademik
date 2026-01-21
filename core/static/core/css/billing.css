@@ -1,0 +1,9 @@
+/* Billing styles */
+.table{width:100%; border-collapse:collapse; margin-top:12px}
+.table th, .table td{border:1px solid #eee; padding:8px}
+.table th{background:#f8f9fb}
+.status{padding:4px 8px; border-radius:4px}
+.status-unpaid{background:#fff5f5;color:#c00}
+.status-partial{background:#fff7ed;color:#c66}
+.status-paid{background:#e6ffed;color:#0a0}
+.status-overdue{background:#fff1f0;color:#b00}

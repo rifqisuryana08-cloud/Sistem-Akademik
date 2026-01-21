@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Transkrip {{ mahasiswa.nim }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/grades.css' %}">
+<h1>Transkrip: {{ mahasiswa.user.get_full_name|default:mahasiswa.user.username }} ({{ mahasiswa.nim }})</h1>
+{% if avg %}<p>Rata-rata nilai: <strong>{{ avg|floatformat:2 }}</strong></p>{% endif %}
+<table class="table">
+  <thead><tr><th>Semester</th><th>Mata Kuliah</th><th>SKS</th><th>Nilai Angka</th><th>Nilai Huruf</th></tr></thead>
+  <tbody>
+    {% for d in details %}
+      <tr>
+        <td>{{ d.krs.semester }}</td>
+        <td>{{ d.matakuliah.kode }} — {{ d.matakuliah.nama }}</td>
+        <td>{{ d.matakuliah.sks }}</td>
+        <td>{{ d.nilai_angka|default:'-' }}</td>
+        <td>{{ d.nilai_huruf|default:'-' }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Tidak ada data nilai untuk mahasiswa ini.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p>
+  <small>Untuk mencetak PDF, gunakan command <code>python manage.py generate_transcript &lt;NIM_or_PK&gt;</code> di server.</small>
+</p>
+{% endblock %}

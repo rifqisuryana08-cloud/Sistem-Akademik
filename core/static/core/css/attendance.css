@@ -1,0 +1,8 @@
+/* Attendance styles */
+.qr-card{margin-top:12px;padding:12px;border:1px solid #eef;border-radius:6px;background:#fff}
+.qr-card img{max-width:320px;border:1px solid #eee}
+.scan-result{margin-top:12px;padding:8px;border-radius:4px;background:#fafafa}
+.table{width:100%;border-collapse:collapse;margin-top:12px}
+.table th,.table td{border:1px solid #eee;padding:8px}
+.table th{background:#f8f9fb}
+@media (max-width:640px){.qr-card img{max-width:100%}}

@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Riwayat Presensi{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/attendance.css' %}">
+<h1>Riwayat Presensi</h1>
+<table class="table">
+  <thead><tr><th>Tanggal</th><th>NIM</th><th>Matakuliah</th><th>Ruangan</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for r in records %}
+      <tr>
+        <td>{{ r.scanned_at }}</td>
+        <td>{{ r.mahasiswa.nim }}</td>
+        <td>{{ r.jadwal.matakuliah.kode }} — {{ r.jadwal.matakuliah.nama }}</td>
+        <td>{{ r.jadwal.ruangan }}</td>
+        <td>{{ r.status }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Belum ada rekaman presensi.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

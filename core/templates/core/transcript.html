@@ -1,0 +1,95 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Transkrip Akademik - {{ student.user.get_full_name }}</title>
+    <style>
+      {{ inline_css|safe }}
+    </style>
+  </head>
+  <body class="transcript-root">
+    <header class="transcript-header">
+      {% if logo_data_uri %}
+        <img class="logo" src="{{ logo_data_uri }}" alt="Logo Universitas" />
+      {% else %}
+        <div class="logo placeholder">LOGO</div>
+      {% endif %}
+      <div class="title-block">
+        <h1>TRANSKRIP AKADEMIK</h1>
+        <p class="university">{{ university_name|default:"Universitas Contoh" }}</p>
+      </div>
+    </header>
+
+    <section class="biodata">
+      <table class="biodata-table">
+        <tr>
+          <td><strong>NIM</strong></td>
+          <td>{{ student.nim }}</td>
+          <td><strong>Program Studi</strong></td>
+          <td>{{ student.prodi }}</td>
+        </tr>
+        <tr>
+          <td><strong>Nama</strong></td>
+          <td>{{ student.user.get_full_name }}</td>
+          <td><strong>Angkatan</strong></td>
+          <td>{{ student.angkatan }}</td>
+        </tr>
+      </table>
+    </section>
+
+    {% for sem in semesters %}
+    <section class="semester">
+      <h2>Semester: {{ sem.name }}</h2>
+      <table class="courses">
+        <thead>
+          <tr>
+            <th>Kode MK</th>
+            <th>Nama MK</th>
+            <th>SKS</th>
+            <th>Nilai</th>
+            <th>Mutu</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in sem.courses %}
+          <tr>
+            <td>{{ c.kode }}</td>
+            <td>{{ c.nama }}</td>
+            <td class="center">{{ c.sks }}</td>
+            <td class="center">{% if c.nilai_huruf %}{{ c.nilai_huruf }}{% elif c.nilai_angka is not None %}{{ c.nilai_angka|floatformat:2 }}{% else %}-{% endif %}</td>
+            <td class="right">{% if c.mutu is not None %}{{ c.mutu|floatformat:2 }}{% else %}-{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endfor %}
+
+    <footer class="transcript-footer">
+      <table class="summary">
+        <tr>
+          <td><strong>Total SKS</strong></td>
+          <td>{{ totals.total_sks }}</td>
+          <td><strong>IPK</strong></td>
+          <td>{{ totals.ipk|floatformat:2 }}</td>
+        </tr>
+        <tr>
+          <td><strong>Predikat</strong></td>
+          <td>{{ totals.predikat }}</td>
+          <td></td>
+          <td></td>
+        </tr>
+      </table>
+
+      <div class="signature">
+        <div class="sig-left"></div>
+        <div class="sig-right">
+          <div class="dean">Dekan {{ dean_name|default:"Fakultas Ilmu" }}</div>
+          <div class="ttd">{{ dean_signature_name|default:"(..............)" }}</div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

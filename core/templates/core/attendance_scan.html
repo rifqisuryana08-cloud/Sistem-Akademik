@@ -1,0 +1,25 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Scan Presensi{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/attendance.css' %}">
+<h1>Scan Presensi (Manual)</h1>
+<form id="scan-form">
+  <label for="token">Token (copy dari QR)</label>
+  <textarea id="token" name="token" rows="4" cols="60"></textarea>
+  <label for="nim">NIM</label>
+  <input id="nim" name="nim" type="text" />
+  <button type="button" id="scan-btn">Kirim</button>
+</form>
+<div id="scan-result" class="scan-result" aria-live="polite"></div>
+<script>
+document.getElementById('scan-btn').addEventListener('click', async function(){
+  const token = document.getElementById('token').value.trim();
+  const nim = document.getElementById('nim').value.trim();
+  if(!token || !nim){ alert('Token dan NIM harus diisi'); return; }
+  const res = await fetch('/attendance/scan/', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({token, nim})});
+  const data = await res.json();
+  document.getElementById('scan-result').textContent = JSON.stringify(data);
+});
+</script>
+{% endblock %}

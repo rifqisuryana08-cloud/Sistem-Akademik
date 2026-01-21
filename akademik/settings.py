@@ -47,6 +47,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # Current user middleware for auditing grade changes
+    'core.middleware.current_user.CurrentUserMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -125,3 +127,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Use custom user model from core app
 AUTH_USER_MODEL = 'core.User'
+
+# Billing schedule configuration for automated billing generation.
+# List of dicts with month, day, and semester term (1 or 2). Default: Jan 1 -> term 1, Jul 1 -> term 2
+BILLING_SCHEDULE = getattr(globals(), 'BILLING_SCHEDULE', [
+    {'month': 1, 'day': 1, 'term': 1},
+    {'month': 7, 'day': 1, 'term': 2},
+])

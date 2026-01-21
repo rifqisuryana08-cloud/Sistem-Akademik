@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Generate QR Presensi{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/attendance.css' %}">
+<h1>Generate QR Presensi</h1>
+<form id="pick-schedule">
+  <label for="schedule">Pilih Jadwal:</label>
+  <select id="schedule" name="schedule">
+    {% for s in schedules %}
+      <option value="{{ s.id }}">{{ s.hari }} {{ s.jam_mulai }} — {{ s.matakuliah.kode }} ({{ s.ruangan }})</option>
+    {% empty %}
+      <option disabled>Tidak ada jadwal</option>
+    {% endfor %}
+  </select>
+  <button id="show-qr" type="button">Tampilkan QR</button>
+</form>
+<div id="qr-card" class="qr-card" style="display:none;">
+  <h3>QR Token</h3>
+  <img id="qr-img" src="" alt="QR Image" />
+  <p><a id="qr-link" href="#" target="_blank">Download PNG</a></p>
+</div>
+
+<script>
+document.getElementById('show-qr').addEventListener('click', function(){
+  const sel = document.getElementById('schedule');
+  const id = sel.value;
+  if(!id) return;
+  const url = `/attendance/qr/${id}/`;
+  document.getElementById('qr-img').src = url;
+  document.getElementById('qr-link').href = url;
+  document.getElementById('qr-card').style.display = 'block';
+});
+</script>
+{% endblock %}

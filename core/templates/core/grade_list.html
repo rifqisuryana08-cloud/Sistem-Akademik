@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Daftar Nilai{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'core/css/grades.css' %}">
+<h1>Daftar Nilai</h1>
+<table class="table">
+  <thead><tr><th>Mahasiswa</th><th>NIM</th><th>Mata Kuliah</th><th>Nilai Angka</th><th>Nilai Huruf</th></tr></thead>
+  <tbody>
+    {% for g in grades %}
+      <tr>
+        <td>{{ g.krs.mahasiswa.user.get_full_name|default:g.krs.mahasiswa.user.username }}</td>
+        <td>
+          {% if g.krs.mahasiswa.nim %}
+            <a href="{% url 'core:grade_detail' g.krs.mahasiswa.nim %}">{{ g.krs.mahasiswa.nim }}</a>
+          {% else %}
+            {{ g.krs.mahasiswa.nim }}
+          {% endif %}
+        </td>
+        <td>{{ g.matakuliah.kode }} – {{ g.matakuliah.nama }}</td>
+        <td>{{ g.nilai_angka|default:'-' }}</td>
+        <td>{{ g.nilai_huruf|default:'-' }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Tidak ada nilai.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Rekomendasi Jadwal{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Rekomendasi Alternatif Jadwal</h2>
+
+  <p>Masukkan payload JSON berikut:</p>
+  <form id="rec-form" method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="payload">Payload JSON</label>
+      <textarea id="payload" name="payload" rows="12" style="width:100%">{
+  "conflict": {"mata_kuliah":"Kalkulus I","matakuliah_id": 1, "hari":"Senin","jam":"08:00-10:00","students":40},
+  "available_slots": [
+    {"hari":"Senin","jam":"10:00-12:00","ruangan":"A102","kapasitas":60},
+    {"hari":"Selasa","jam":"08:00-10:00","ruangan":"B201","kapasitas":50},
+    {"hari":"Senin","jam":"13:00-15:00","ruangan":"A103","kapasitas":45}
+  ],
+  "buffer_minutes": 30,
+  "semester": null
+}</textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" id="run" class="btn">Jalankan</button>
+      <a class="btn secondary" href="{% url 'admin:index' %}">Kembali</a>
+    </div>
+  </form>
+
+  <h3>Hasil</h3>
+  <pre id="result"></pre>
+</div>
+
+<script>
+document.getElementById('run').addEventListener('click', function(){
+  const payload = document.getElementById('payload').value;
+  fetch('', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}'}, body: payload})
+    .then(r => r.json())
+    .then(j => { document.getElementById('result').textContent = JSON.stringify(j, null, 2); })
+    .catch(e => { document.getElementById('result').textContent = String(e); });
+});
+</script>
+
+{% endblock %}

@@ -10,37 +10,94 @@
   <link rel="stylesheet" href="{% static 'core/css/app.css' %}">
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="{% url 'core:home' %}">
-        <img src="{% static 'core/img/logo.svg' %}" alt="Logo" class="logo">
-        <span class="brand-title">Sistem Akademik</span>
-      </a>
-      <nav class="main-nav">
-        <a href="{% url 'core:matakuliah_list' %}">Mata Kuliah</a>
-        <a href="{% url 'core:mahasiswa_list' %}">Mahasiswa</a>
-        <a href="{% url 'core:krs_list' %}">KRS</a>
-        <a href="/admin/">Admin</a>
+  <div class="app-shell">
+
+    <!-- Mobile drawer (hidden on desktop) -->
+    <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
+      <nav class="mobile-nav" role="navigation" aria-label="Main mobile">
+        <ul>
+          <li><a href="{% url 'core:home' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Dashboard</span></a></li>
+          <li><a href="{% url 'core:matakuliah_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Mata Kuliah</span></a></li>
+          <li><a href="{% url 'core:krs_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 7h16v10H4z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>KRS</span></a></li>
+          <li><a href="{% url 'core:jadwal_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.4"/></svg><span>Jadwal</span></a></li>
+          <li><a href="{% url 'core:grade_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Nilai</span></a></li>
+          <li><a href="{% url 'core:billing_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 7h16v10H4z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Keuangan</span></a></li>
+          <li><a href="{% url 'core:attendance_qr_page' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Presensi</span></a></li>
+          <li><a href="{% url 'core:mahasiswa_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M4 20a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Mahasiswa</span></a></li>
+          <li><a href="/admin/"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3v18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Admin</span></a></li>
+        </ul>
       </nav>
-
-      <div class="user-area">
-        {% if request.user.is_authenticated %}
-          <div class="user-menu">
-            <button class="user-button">{{ request.user.get_full_name|default:request.user.username }}</button>
-            <div class="user-dropdown">
-              <a href="{% url 'core:home' %}">Dashboard</a>
-              <a href="{% url 'logout' %}">Logout</a>
-            </div>
-          </div>
-        {% else %}
-          <a class="btn" href="{% url 'login' %}">Login</a>
-        {% endif %}
-      </div>
-
     </div>
-  </header>
+    <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
 
-  <main class="container main-content">
+    <!-- Main area with top navigation -->
+    <div class="main-area">
+      <header class="topnav" role="banner">
+        <div class="topnav-inner container">
+          <div class="topnav-left">
+            <button id="hamburger" class="hamburger" aria-label="Buka menu" aria-expanded="false">☰</button>
+            <a href="{% url 'core:home' %}" class="brand">
+              <img src="{% static 'core/img/logo.svg' %}" alt="SIAKAD" class="logo">
+              <div class="brand-text"><strong>SIAKAD</strong><small class="muted">Universitas / Institut</small></div>
+            </a>
+          </div>
+
+          <nav class="topnav-links" role="navigation" aria-label="Utama">
+            <ul>
+              <li><a href="{% url 'core:home' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Dashboard</span></a></li>
+              <li><a href="{% url 'core:matakuliah_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Mata Kuliah</span></a></li>
+              <li><a href="{% url 'core:krs_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 7h16v10H4z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>KRS</span></a></li>
+              <li><a href="{% url 'core:jadwal_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.4"/></svg><span>Jadwal</span></a></li>
+              <li><a href="{% url 'core:grade_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Nilai</span></a></li>
+              <li><a href="{% url 'core:billing_list' %}"><svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M4 7h16v10H4z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>Keuangan</span></a></li>
+            </ul>
+          </nav>
+
+          <div class="topnav-right">
+            <form class="search-form" action="" method="get" role="search">
+              <label for="nav-search" class="sr-only">Cari</label>
+              <input id="nav-search" name="q" class="search-input" type="search" placeholder="Cari mata kuliah, mahasiswa..." aria-label="Search site" />
+            </form>
+
+            {% if request.user.is_authenticated %}
+              <div class="actions">
+                {% with notifs=request.user.notifications.all|slice:":5" %}
+                  <button class="icon-btn notif-button" aria-expanded="false" aria-controls="notif-dropdown" aria-label="Notifikasi">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0 1 18 14.158V11a6 6 0 1 0-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="notif-count">{% with c=notifs|length %}{% if c %}{{ c }}{% endif %}{% endwith %}</span>
+                  </button>
+                  <div id="notif-dropdown" class="notif-dropdown" aria-hidden="true">
+                    {% if notifs %}{% for n in notifs %}
+                      <div class="notif-item"><strong>{{ n.subject }}</strong><div class="muted small">{{ n.sent_at|default:n.created_at }}</div></div>
+                    {% endfor %}{% else %}
+                      <div class="notif-empty muted">Tidak ada notifikasi</div>
+                    {% endif %}
+                  </div>
+                {% endwith %}
+
+                <div class="user-wrap">
+                  <button class="user-btn" aria-expanded="false" aria-controls="user-dropdown" aria-label="Akun pengguna">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M4 20a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    <span class="user-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+                    <span class="caret">▾</span>
+                  </button>
+                  <div id="user-dropdown" class="user-dropdown" aria-hidden="true">
+                    <a href="{% url 'core:home' %}">Dashboard</a>
+                    {% if request.user.mahasiswa_profile and request.user.mahasiswa_profile.nim %}
+                      <a href="{% url 'core:grade_detail' request.user.mahasiswa_profile.nim %}">Transkrip</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}">Logout</a>
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              <a class="btn" href="{% url 'login' %}">Login</a>
+            {% endif %}
+          </div>
+        </div>
+      </header>
+
+      <main class="container main-content">
     <!-- Toast container for transient notifications -->
     <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
@@ -67,6 +124,7 @@
       setTimeout(()=>{ el.classList.remove('visible'); setTimeout(()=>el.remove(),300); }, timeout);
     }
   </script>
+
   <script>
     // Render Django messages as toasts when available
     {% if messages %}
@@ -78,6 +136,83 @@
         })();
       {% endfor %}
     {% endif %}
+  </script>
+
+  <script>
+    // Topnav interactivity: hamburger for mobile, dropdowns, active-link
+    (function(){
+      const hamburger = document.getElementById('hamburger');
+      const mobileDrawer = document.getElementById('mobile-drawer');
+
+      const searchInput = document.querySelector('#nav-search');
+      const notifButton = document.querySelector('.notif-button');
+      const notifDropdown = document.querySelector('#notif-dropdown');
+      const userButton = document.querySelector('.user-btn');
+      const userDropdown = document.querySelector('#user-dropdown');
+
+      // Hamburger toggles mobile drawer and backdrop
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      function setDrawerOpen(open){
+        if(open){ mobileDrawer.classList.add('open'); mobileDrawer.setAttribute('aria-hidden','false'); hamburger && hamburger.setAttribute('aria-expanded','true'); drawerBackdrop && drawerBackdrop.classList.add('show'); drawerBackdrop && drawerBackdrop.setAttribute('aria-hidden','false'); }
+        else { mobileDrawer.classList.remove('open'); mobileDrawer.setAttribute('aria-hidden','true'); hamburger && hamburger.setAttribute('aria-expanded','false'); drawerBackdrop && drawerBackdrop.classList.remove('show'); drawerBackdrop && drawerBackdrop.setAttribute('aria-hidden','true'); }
+      }
+      if(hamburger && mobileDrawer){
+        hamburger.addEventListener('click', function(e){ e.stopPropagation(); setDrawerOpen(!mobileDrawer.classList.contains('open')); });
+      }
+      // Close when backdrop clicked
+      if(drawerBackdrop){ drawerBackdrop.addEventListener('click', function(){ setDrawerOpen(false); }); }
+      // Close drawer when a link inside it is clicked
+      const mobileLinks = document.querySelectorAll('.mobile-drawer a');
+      mobileLinks.forEach(a=> a.addEventListener('click', ()=> setDrawerOpen(false)) );
+
+      // Toggle dropdown helper
+      function toggleDropdown(button, dropdown){
+        if(!button || !dropdown) return;
+        const open = dropdown.classList.toggle('open');
+        button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        dropdown.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
+
+      if(notifButton && notifDropdown){
+        notifButton.addEventListener('click', function(e){
+          e.stopPropagation(); toggleDropdown(notifButton, notifDropdown);
+          if(userDropdown && userDropdown.classList.contains('open')){ userDropdown.classList.remove('open'); userButton && userButton.setAttribute('aria-expanded','false'); userDropdown.setAttribute('aria-hidden','true'); }
+        });
+      }
+
+      if(userButton && userDropdown){
+        userButton.addEventListener('click', function(e){
+          e.stopPropagation(); toggleDropdown(userButton, userDropdown);
+          if(notifDropdown && notifDropdown.classList.contains('open')){ notifDropdown.classList.remove('open'); notifButton && notifButton.setAttribute('aria-expanded','false'); notifDropdown.setAttribute('aria-hidden','true'); }
+        });
+      }
+
+      // Click outside closes dropdowns and mobile drawer
+      document.addEventListener('click', function(e){
+        if(notifDropdown && notifDropdown.classList.contains('open') && !notifDropdown.contains(e.target) && !notifButton.contains(e.target)){
+          notifDropdown.classList.remove('open'); notifButton && notifButton.setAttribute('aria-expanded','false'); notifDropdown.setAttribute('aria-hidden','true');
+        }
+        if(userDropdown && userDropdown.classList.contains('open') && !userDropdown.contains(e.target) && !userButton.contains(e.target)){
+          userDropdown.classList.remove('open'); userButton && userButton.setAttribute('aria-expanded','false'); userDropdown.setAttribute('aria-hidden','true');
+        }
+        if(mobileDrawer && mobileDrawer.classList.contains('open') && !mobileDrawer.contains(e.target) && !hamburger.contains(e.target)){
+          mobileDrawer.classList.remove('open'); hamburger && hamburger.setAttribute('aria-expanded','false'); mobileDrawer.setAttribute('aria-hidden','true');
+        }
+      });
+
+      // ESC closes menus
+      document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){
+        if(notifDropdown){ notifDropdown.classList.remove('open'); notifButton && notifButton.setAttribute('aria-expanded','false'); notifDropdown.setAttribute('aria-hidden','true'); }
+        if(userDropdown){ userDropdown.classList.remove('open'); userButton && userButton.setAttribute('aria-expanded','false'); userDropdown.setAttribute('aria-hidden','true'); }
+        if(mobileDrawer && mobileDrawer.classList.contains('open')){ mobileDrawer.classList.remove('open'); hamburger && hamburger.setAttribute('aria-expanded','false'); mobileDrawer.setAttribute('aria-hidden','true'); }
+      }});
+
+      // Active link highlight (topnav + mobile drawer)
+      const links = document.querySelectorAll('.topnav-links a, .mobile-drawer a');
+      const pathname = window.location.pathname.replace(/\/$/, '');
+      links.forEach(a=>{ const href = a.getAttribute('href') ? a.getAttribute('href').replace(/\/$/, '') : ''; if(href && (pathname === href || pathname.startsWith(href))){ a.classList.add('active'); } });
+
+    })();
   </script>
   {% endblock %}
 

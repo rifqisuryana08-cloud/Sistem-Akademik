@@ -1,107 +1,182 @@
 %% Mermaid class diagram for Akademik application
+%% Updated: Jan 2026 - Includes all modules (KRS, Billing, Payment, Attendance, Notifications, Grade History)
 
 classDiagram
-    %% Inheritance: User -> (Mahasiswa, Dosen, Admin, CalonMahasiswa)
+    %% ===== USER ROLES =====
     class User {
         +AutoField id
-        +CharField(max_length=150) username
+        +CharField username
         +EmailField email
-        +CharField(max_length=255) full_name
-        +CharField(max_length=128) password
+        +CharField first_name
+        +CharField last_name
+        +CharField password
         +DateTimeField date_joined
-    }
-
-    class Mahasiswa {
-        +CharField(max_length=20) nim
-        +IntegerField angkatan
-        +CharField(max_length=100) jurusan
-        +DecimalField(max_digits=4, decimal_places=2) gpa
-    }
-
-    class Dosen {
-        +CharField(max_length=20) nidn
-        +CharField(max_length=100) fakultas
-        +CharField(max_length=50) gelar
+        +CharField role: ADMIN|DOSEN|MAHASISWA
+        +get_full_name()
     }
 
     class Admin {
-        +CharField(max_length=50) role
+        +OneToOneField user : User
+        +CharField phone
     }
 
-    class CalonMahasiswa {
-        +CharField(max_length=50) application_id
-        +CharField(max_length=150) asal_sekolah
-        +CharField(max_length=30) status_aplikasi
+    class Dosen {
+        +OneToOneField user : User
+        +CharField nidn
+        +CharField prodi
+        +CharField gelar
     }
 
-    User <|-- Mahasiswa
-    User <|-- Dosen
+    class Mahasiswa {
+        +OneToOneField user : User
+        +CharField nim
+        +PositiveIntegerField angkatan
+        +CharField prodi
+        +ForeignKey dosen_pa : Dosen
+        +get_ipk(semester) float
+    }
+
     User <|-- Admin
-    User <|-- CalonMahasiswa
+    User <|-- Dosen
+    User <|-- Mahasiswa
 
-    %% Course entity (with Django field types)
-    class Course {
-        +CharField(max_length=10) kode
-        +CharField(max_length=255) nama
-        +IntegerField sks
-        +TextField description
+    %% ===== ACADEMIC CORE =====
+    class Matakuliah {
+        +AutoField id
+        +CharField kode
+        +CharField nama
+        +PositiveSmallIntegerField sks
+        +ForeignKey dosen : Dosen
+        +ManyToManyField prasyarat: Matakuliah
+        +prerequisites list
     }
 
-    %% Intermediate model for course prerequisites
-    class CoursePrerequisite {
+    class MatakuliahPrerequisite {
         +AutoField id
-        +ForeignKey course_from : Course
-        +ForeignKey course_to : Course
+        +ForeignKey matakuliah : Matakuliah
+        +ForeignKey prasyarat : Matakuliah
+        --
+        unique_together: [matakuliah, prasyarat]
     }
 
-    %% Schedule
-    class Schedule {
+    class JadwalKuliah {
         +AutoField id
-        +CharField(max_length=10) hari
+        +ForeignKey matakuliah : Matakuliah
+        +CharField hari: Senin|Selasa|...|Jumat
         +TimeField jam_mulai
         +TimeField jam_selesai
-        +CharField(max_length=50) ruangan
-        +CharField(max_length=20) semester
-        +ForeignKey course : Course
+        +CharField ruangan
+        +CharField semester
+        --
+        unique_together: [matakuliah, hari, jam_mulai]
     }
 
-    %% Enrollment connects Mahasiswa and Course as through model
-    class Enrollment {
+    Matakuliah "*" -- "*" Matakuliah : "prasyarat"
+    Matakuliah "1" -- "0..*" JadwalKuliah : "has"
+    Dosen "1" -- "0..*" Matakuliah : "teaches"
+
+    %% ===== KRS (COURSE REGISTRATION) =====
+    class KRS {
         +AutoField id
         +ForeignKey mahasiswa : Mahasiswa
-        +ForeignKey course : Course
-        +DateTimeField tanggal_daftar
-        +CharField(max_length=30) status
+        +CharField semester
+        +ManyToManyField matakuliah: Matakuliah (via KRSDetail)
+        +CharField status: DRAFT|SUBMITTED|APPROVED|REVISION
+        +DateTimeField created_at
+        +DateTimeField updated_at
+        --
+        +submit()
+        +approve(dosen)
+        +revise(dosen)
+        +clean()
+        --
+        unique_together: [mahasiswa, semester]
     }
 
-    %% Grade entity (can be OneToOne with Enrollment)
-    class Grade {
+    class KRSDetail {
         +AutoField id
-        +OneToOneField enrollment : Enrollment
-        +CharField(max_length=2) nilai_letter
-        +DecimalField(max_digits=5, decimal_places=2) nilai_angka
-        +TextField catatan
+        +ForeignKey krs : KRS
+        +ForeignKey matakuliah : Matakuliah
+        +DecimalField nilai_angka (0-100)
+        +CharField nilai_huruf: A|B|C|D|E
+        --
+        +clean()
+        --
+        unique_together: [krs, matakuliah]
     }
 
-    %% TeachingAssignment as intermediate model between Dosen and Course
-    class TeachingAssignment {
+    Mahasiswa "1" -- "0..*" KRS : "registers"
+    KRS "1" -- "0..*" KRSDetail : "contains"
+    Matakuliah "1" -- "0..*" KRSDetail : "in"
+    KRSDetail "1" -- "0..1" GradeHistory : "tracked_by"
+
+    %% ===== BILLING & PAYMENT =====
+    class Billing {
         +AutoField id
-        +ForeignKey dosen : Dosen
-        +ForeignKey course : Course
-        +CharField(max_length=20) semester
-        +IntegerField tahun
+        +ForeignKey mahasiswa : Mahasiswa
+        +CharField semester
+        +DecimalField amount
+        +DateField due_date
+        +CharField status: UNPAID|PARTIAL|PAID|OVERDUE
+        +DateTimeField created_at
+        --
+        unique_together: [mahasiswa, semester]
     }
 
-    %% Relationships / associations with multiplicities (Django-style)
-    Mahasiswa "1" -- "0..*" Enrollment : "enrolls"
-    Course "1" -- "0..*" Enrollment : "enrollments"
-    Enrollment "1" -- "0..1" Grade : "has"
-    Course "1" -- "0..*" Schedule : "schedules"
-    Dosen "1" -- "0..*" TeachingAssignment : "assignments"
-    Course "1" -- "0..*" TeachingAssignment : "taught_by"
-    CoursePrerequisite "*" -- "1" Course : "course_from"
-    CoursePrerequisite "*" -- "1" Course : "course_to"
+    class Payment {
+        +AutoField id
+        +ForeignKey billing : Billing
+        +DecimalField amount
+        +CharField method
+        +CharField transaction_id
+        +CharField status: PENDING|SUCCESS|FAILED
+        +DateTimeField created_at
+    }
 
-    %% show ManyToMany via through models
-    Mahasiswa "*" -- "*" Course : "through Enrollment"
-    Dosen "*" -- "*" Course : "through TeachingAssignment"
+    Mahasiswa "1" -- "0..*" Billing : "receives"
+    Billing "1" -- "0..*" Payment : "has"
+
+    %% ===== ATTENDANCE & NOTIFICATIONS =====
+    class Attendance {
+        +AutoField id
+        +ForeignKey mahasiswa : Mahasiswa
+        +ForeignKey jadwal : JadwalKuliah
+        +DateTimeField scanned_at
+        +CharField status: HADIR|TERLAMBAT
+        +CharField message
+        --
+        unique_together: [mahasiswa, jadwal, scanned_at]
+    }
+
+    class Notification {
+        +AutoField id
+        +EmailField recipient_email
+        +ForeignKey recipient : User
+        +CharField subject
+        +TextField message
+        +CharField type
+        +CharField status: PENDING|SENT|FAILED
+        +DateTimeField sent_at
+        +ForeignKey schedule : JadwalKuliah
+        +JSONField extra_data
+        +DateTimeField created_at
+        --
+        +mark_sent()
+        +mark_failed()
+    }
+
+    class GradeHistory {
+        +AutoField id
+        +ForeignKey grade : KRSDetail
+        +JSONField old_value
+        +JSONField new_value
+        +ForeignKey changed_by : User
+        +DateTimeField changed_at
+        +TextField reason
+    }
+
+    Mahasiswa "1" -- "0..*" Attendance : "has"
+    JadwalKuliah "1" -- "0..*" Attendance : "tracks"
+    JadwalKuliah "1" -- "0..*" Notification : "notifies"
+    User "1" -- "0..*" Notification : "receives"
+    User "1" -- "0..*" GradeHistory : "changes"
